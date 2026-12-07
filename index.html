@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fce8ef">
+<title>I'm Here For You 💗</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root{--rose:#c95d82;--rose2:#e98eaa;--ink:#493541;--muted:#806c77;--line:#f0d9e2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;display:grid;place-items:center;
+font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+background:radial-gradient(circle at 15% 10%,#fff 0,transparent 30%),
+linear-gradient(145deg,#fff4f7,#f9e4ed 55%,#f2eaff)}
+.wrap{width:min(100%,520px);background:#ffffffeb;border:1px solid #fff;border-radius:28px;
+padding:28px 22px;box-shadow:0 22px 70px #9e4c6b20}
+.top{text-align:center}.heart{font-size:38px}.eyebrow{font-size:11px;letter-spacing:2px;
+text-transform:uppercase;color:var(--rose);font-weight:800;margin:7px 0}
+h1{font-size:clamp(27px,7vw,36px);letter-spacing:-1px;margin:4px 0 9px}
+.intro{color:var(--muted);font-size:14px;line-height:1.65;max-width:390px;margin:0 auto}
+.quote{background:#fff4f7;border:1px solid #f8e4eb;border-radius:17px;padding:14px;
+margin:21px 0 20px;text-align:center;font-size:13px;line-height:1.6;color:#79586a}
+h2{font-size:15px;margin:0 0 11px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px 10px;
+text-align:left;color:var(--ink);font:600 13px system-ui;cursor:pointer;min-height:67px;
+transition:.15s}
+.choice span{display:block;font-size:20px;margin-bottom:5px}
+.choice.selected{border:2px solid var(--rose);background:#fff2f6;box-shadow:0 0 0 3px #c95d8210}
+label{display:block;font-size:13px;font-weight:700;margin:18px 0 7px}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;font:14px system-ui;outline:none}
+input[type=text]:focus{border-color:var(--rose);box-shadow:0 0 0 3px #c95d8215}
+textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);
+border-radius:13px;padding:12px;font:14px system-ui;outline:none}
+textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px #c95d8215}
+.send{width:100%;border:0;border-radius:16px;padding:16px;margin-top:17px;color:white;
+background:linear-gradient(120deg,var(--rose2),var(--rose));font:750 16px system-ui;
+box-shadow:0 9px 22px #c95d8235;cursor:pointer}
+.send:disabled{opacity:.6;cursor:wait}
+.status{min-height:24px;text-align:center;font-size:13px;line-height:1.5;margin:13px 0 0}
+.hint{text-align:center;color:var(--muted);font-size:11px;line-height:1.6;margin:15px 4px 0}
+.emergency{margin-top:17px;padding:12px;border-radius:13px;background:#fff8f0;color:#795c43;
+font-size:11px;line-height:1.55}
+.footer{text-align:center;color:#a18e98;font-size:10px;margin-top:17px}
+@media(max-width:360px){.wrap{padding:23px 16px}.choices{gap:8px}.choice{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="top">
+  <div class="heart">💗</div>
+  <div class="eyebrow">A little reminder</div>
+  <h1>I'm Here For You</h1>
+  <p class="intro">You don't have to explain everything perfectly. Just let me know when you need me. I'll be here to listen.</p>
+ </header>
+
+ <div class="quote">Whatever happened, your feelings are valid. Take a breath. You're important, and you don't have to face a difficult moment alone. 🫶</div>
+
+ <label for="name" style="margin-top:0">Your name (required)</label>
+ <input type="text" id="name" maxlength="60" placeholder="Write Your Name here" autocomplete="name">
+
+ <section style="margin-top:20px">
+  <h2>What's going on right now?</h2>
+  <div class="choices" id="choices">
+   <button class="choice" type="button" data-value="I'm feeling sad"><span>🥺</span>I'm feeling sad</button>
+   <button class="choice" type="button" data-value="I feel like crying"><span>😭</span>I feel like crying</button>
+   <button class="choice" type="button" data-value="I need someone to listen"><span>💬</span>I need someone to listen</button>
+   <button class="choice" type="button" data-value="I'm stressed or overwhelmed"><span>🫂</span>I'm stressed</button>
+   <button class="choice" type="button" data-value="I feel alone"><span>🌧️</span>I feel alone</button>
+   <button class="choice" type="button" data-value="I need urgent help"><span>🆘</span>I need urgent help</button>
+  </div>
+ </section>
+
+ <label for="extra">Anything you want me to know? (Optional)</label>
+ <textarea id="extra" maxlength="700" placeholder="You can write as much or as little as you want..."></textarea>
+
+ <button class="send" id="send" type="button">💌 Send a message to my best friend</button>
+ <p class="hint">Your alert is sent only when you press the button. You choose what to share.</p>
+ <p class="status" id="status" role="status" aria-live="polite"></p>
+
+ <div class="emergency"><strong>If you're in immediate danger:</strong> please contact local emergency services or a trusted person nearby right now. This website sends an email and is not an emergency-response service.</div>
+ <div class="footer">Made with care · I'm Here For You 💗</div>
+</main>
+<script>
+(() => {
+ const EMAILJS_PUBLIC_KEY = "czTunegjp4d3IvPE5";
+ const EMAILJS_SERVICE_ID = "service_rwizffk";
+ const EMAILJS_TEMPLATE_ID = "template_qsit1b1";
+ const RECIPIENT_EMAIL = "01animeshorts@gmail.com";
+
+ const choices = document.querySelectorAll(".choice");
+ const send = document.getElementById("send");
+ const status = document.getElementById("status");
+ const extra = document.getElementById("extra");
+ const nameInput = document.getElementById("name");
+ let selected = "";
+
+ choices.forEach(button => button.addEventListener("click", () => {
+   choices.forEach(item => item.classList.remove("selected"));
+   button.classList.add("selected");
+   selected = button.dataset.value;
+   status.textContent = "";
+ }));
+
+ if (window.emailjs) emailjs.init({publicKey: EMAILJS_PUBLIC_KEY});
+
+ send.addEventListener("click", async () => {
+   const senderName = nameInput.value.trim();
+   if (!senderName) {
+     status.textContent = "Please enter your name first. 💗";
+     status.style.color = "#a34b6d";
+     nameInput.focus();
+     return;
+   }
+   if (!selected) {
+     status.textContent = "Please choose the option that feels closest to what you're experiencing. 💗";
+     status.style.color = "#a34b6d";
+     return;
+   }
+   if (!window.emailjs) {
+     status.textContent = "Email service couldn't load. Check your internet and try again.";
+     status.style.color = "#b42318";
+     return;
+   }
+   send.disabled = true;
+   send.textContent = "Sending your message…";
+   status.textContent = "Please wait while your alert is sent.";
+   status.style.color = "#806c77";
+
+   const details = extra.value.trim() || "No extra details were added.";
+   const params = {
+     to_email: RECIPIENT_EMAIL,
+     from_name: senderName,
+     subject: senderName + " needs you 💗",
+     message: "SOS / Support request\n\nFrom: " + senderName +
+       "\n\nWhat they're feeling: " + selected +
+       "\n\nTheir message: " + details +
+       "\n\nPlease reach out to " + senderName + " when you can."
+   };
+   try {
+     await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
+     status.textContent = "💗 Your message has been sent. Your best friend has been notified.";
+     status.style.color = "#26734d";
+     send.textContent = "✓ Message sent";
+   } catch (err) {
+     console.error("EmailJS send failed:", err);
+     status.textContent = "The alert couldn't be sent. Please try again or contact your friend directly.";
+     status.style.color = "#b42318";
+     send.disabled = false;
+     send.textContent = "💌 Try sending again";
+   }
+ });
+})();
+</script>
+</body>
+</html>
